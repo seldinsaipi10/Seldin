@@ -39,15 +39,19 @@ def inspect_text(text: str, *, oem_camera_working: bool | None = None,
         family = 'ICAM2 V2 (reported identifier)'
     else:
         family = 'Unknown; not confirmed'
+    rates = re.findall(r'(?<![\d.,-])(\d+(?:[.,]\d+)?)\s*fps\b', text, re.I)
+    renderers = re.findall(r'cluster[ \t]+renderer[ \t:=-]*(not[ \t]+connected|disconnected|connected)\b', text, re.I)
     checks = {
-        'renderer_connected': bool(re.search(r'cluster\s+renderer[^\n]*\bconnected\b', text, re.I)),
+        'renderer_connected': bool(renderers and renderers[-1].lower() == 'connected'),
         'recorder_request_seen': bool(re.search(r'\bDR_ACTIVE\b', text, re.I)),
         'recorder_stayed_off': bool(re.search(r'(?:camera\s+ECU|XView3D\s+(?:gave\s+no\s+front\s+view|shows))[^\n]*\bOFF\s*/', text, re.I)),
-        'zero_fps_seen': bool(re.search(r'(?<![\d.])0(?:\.0+)?\s*fps\b', text, re.I)),
+        'zero_fps_seen': bool(rates and all(float(v.replace(',','.')) == 0 for v in rates)),
         'no_camera_seen': bool(re.search(r'\b(?:no camera|no drive-recorder cameras(?: found)?|front view not given|the camera did not answer)\b', text, re.I)),
     }
     rejected = checks['recorder_request_seen'] and checks['recorder_stayed_off'] and checks['zero_fps_seen']
-    if rejected and oem_camera_working is True:
+    if len(rates)>1 and any(float(v.replace(',','.'))>0 for v in rates) and any(float(v.replace(',','.'))==0 for v in rates):
+        verdict,reason='MIXED_FPS','Both stopped and positive frame rates reported. Compare a single receiver session.'
+    elif rejected and oem_camera_working is True:
         verdict = 'RECORDER_MODE_NOT_APPLIED'
         reason = ('The OEM view works, but the reported recorder request leaves the ECU OFF at 0 fps. '
                   'This matches issue #43; exact camera hardware and root cause still require read-only confirmation.')

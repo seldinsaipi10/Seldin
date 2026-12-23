@@ -1,6 +1,6 @@
 # Frontbild für das ID7-Kartenfeld – Prüfstand
 
-Separates Entwicklungsmodul. Das Diagnosepaket 0.3.2 enthält diesen Code nicht.
+Separates Entwicklungsmodul. Ab 0.3.3 ist front.js im Diagnosepaket enthalten. Der Selbsttest nutzt nur atlas() im Speicher. attach() bleibt dem Prüfstand vorbehalten.
 Kein BMW-Kameraempfänger, kein Fahrzeugdatenzugriff und kein automatischer Start.
 Die Ausgabe nutzt die Methoden video, frame und drop des [Cluster-Render-Clients](https://github.com/robertnisipeanu/idrive-apps/tree/main/native/cluster-render/js).
 Der Test ersetzt diesen Client durch ein Prüfobjekt. Eine Annahme durch den Client beweist keine Anzeige am Tacho.

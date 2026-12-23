@@ -51,10 +51,11 @@ function makeUnit(fault={}) {
     getLastExecutedEntryPointUuid(){return fault.entryUuid||entry;}
   }
   const context=vm.createContext({
-    console:{log:s=>errors.push(String(s))},
+    Buffer,console:{log:s=>errors.push(String(s))},
     require:n=>{
       if(n==='oap-sdk')return {OnlineApp};
       if(n==='../rhmiData/application.json')return desc;
+      if(n==='./front')return fault.badAtlas?{SIZE:460800,atlas:b=>b}:require(path.join(pkg,'javascript/front.js'));
       if(n==='./flow'){let m={exports:{}};vm.runInNewContext(flow,{exports:m.exports,module:m});return m.exports;}
       throw Error('Forbidden module '+n);
     },
@@ -65,7 +66,7 @@ function makeUnit(fault={}) {
   vm.runInContext(appCode,context,{filename:'javascript/app.js',timeout:1000});
   async function advance(ms){now+=ms;for(const [id,t] of Array.from(timers)){if(t.at<=now){timers.delete(id);t.fn();}}await tick();}
   function press(name,allowStale=false){assert(components[name],'unknown button '+name);if(!allowStale)assert.equal(stateByComponent[name],view,'button not visible');components[name].emit('action',{});}
-  return {events,errors,advance,press,home:()=>show(null),backTo:n=>show(n),entry:uuid=>app.emit('entryPointExecute',uuid||entry),shutdown:()=>app.emit('shutdown',{}),
+  return {events,errors,advance,press,stack:ids=>rhmi.emit('applicationStackChanged',{ROOT_APP:ids}),home:()=>show(null),backTo:n=>show(n),entry:uuid=>app.emit('entryPointExecute',uuid||entry),shutdown:()=>app.emit('shutdown',{}),
     get view(){return view;},get ready(){return ready;},get active(){return active;},get exited(){return exited;},get timers(){return timers.size;},count:t=>events.filter(e=>e.type===t).length};
 }
 async function test(name,fn){try{await fn();cases.push({name,status:'PASS'});}catch(e){cases.push({name,status:'FAIL',detail:e.message});}}
@@ -81,6 +82,13 @@ async function sequence(u,o,c,r){u.press('CHECK');await tick();u.press('OEM_'+o)
       if(dest!=='MAIN'){u.press(dest+'_BACK');await tick();assert.equal(u.view,'MAIN');}
     });
   }
+  for(const badAtlas of [false,true]) await test('Video self-test badAtlas='+badAtlas,async()=>{
+    const u=makeUnit({badAtlas});await tick();u.press('VIDEO');await tick();
+    assert.equal(u.view,badAtlas?'VIDEO_FAIL':'VIDEO_OK');u.press(u.view+'_BACK');await tick();assert.equal(u.view,'MAIN');
+  });
+  for(const ids of [[],[1,99999],null]) await test('Ignore hidden controls '+JSON.stringify(ids),async()=>{
+    const u=makeUnit();await tick();u.stack(ids);await tick();u.press('CHECK',true);await tick();assert.equal(u.count('openState'),0);
+  });
   // Each of the 27 manual input combinations against an independently written expected table.
   for(const o of ['YES','NO','UNKNOWN'])for(const c of ['YES','NO','UNKNOWN'])for(const r of ['YES','NO','UNKNOWN']){
     await test('Kamera '+o+' / Renderer '+c+' / Recorder OFF+0fps '+r,async()=>{
@@ -116,7 +124,7 @@ async function sequence(u,o,c,r){u.press('CHECK');await tick();u.press('OEM_'+o)
   await test('Initialized Fehler: kein Oeffnen',async()=>{const u=makeUnit({initialized:'reject'});await tick();assert(!u.count('openEntryState'));});
   await test('Shutdown: keine weitere Navigation, Prozessende',async()=>{const u=makeUnit();await tick();u.shutdown();u.press('CHECK',true);u.entry();await tick();await u.advance(250);assert(u.exited);assert.equal(u.count('openState'),0);});
   await test('Shutdown waehrend Start: spaete SDK-Antwort darf nicht initialisieren',async()=>{const u=makeUnit({start:'late'});await tick();u.shutdown();await u.advance(250);await u.advance(20000);assert(u.exited);assert(!u.ready);assert(!u.count('openEntryState'));});
-  await test('App-Code nutzt nur SDK, eigene Flow-Datei und RHMI-Manifest',async()=>{const refs=Array.from(appCode.matchAll(/require\(['"]([^'"]+)['"]\)/g),m=>m[1]);assert.deepEqual(refs.sort(),['../rhmiData/application.json','./flow','oap-sdk'].sort());assert(!/child_process|someipBuilders|icam2|cluster-render|ivi-control|writeFile|http\.request/.test(appCode));});
+  await test('App-Code nutzt nur SDK, eigene Module und RHMI-Manifest',async()=>{const refs=Array.from(appCode.matchAll(/require\(['"]([^'"]+)['"]\)/g),m=>m[1]);assert.deepEqual(refs.sort(),['../rhmiData/application.json','./flow','./front','oap-sdk'].sort());assert(!/child_process|someipBuilders|icam2|cluster-render|ivi-control|writeFile|http\.request/.test(appCode));});
   console.log(JSON.stringify({emulator:'In-memory fake OAP/RHMI, no BMW firmware',version:desc.application.version,total:cases.length,passed:cases.filter(c=>c.status==='PASS').length,failed:cases.filter(c=>c.status==='FAIL').length,cases},null,2));
   process.exitCode=cases.some(c=>c.status==='FAIL')?1:0;
 })().catch(e=>{console.error(e);process.exitCode=1;});

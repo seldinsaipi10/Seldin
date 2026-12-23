@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('assert'),EventEmitter=require('events');
-const {attach,atlas,SIZE}=require('./front');
+const {attach,atlas,SIZE}=require(process.argv[2]||'./front');
 let now=1000,active=false,dropped=0;
 const client=Object.assign(new EventEmitter(),{ready:true,backend:'id7',targets:'map:1088x480,panel:1920x720',
   video(o){assert.equal(o.target,'map');assert.equal(o.x,224);assert.equal(o.y,0);assert(!o.contend&&o.yield);active=true;return 7;},
@@ -15,6 +15,11 @@ for(const bad of [{view:'rear'},{at:0},{at:now+50},{width:1},{format:'NV12'},{da
 for(const bad of [{gear:'D'},{speedKmh:1},{at:0}])assert(!s.push(f,Object.assign({},p,bad)));
 assert(!s.push(f,null));client.backend='id8';assert(!s.push(f,p));client.backend='id7';
 assert(s.push(f,p));client.emit('disconnected');assert(!active);assert(!s.push(f,p));
+for(const invalid of [0,null,undefined,-1,NaN]){
+ const broken=Object.assign(new EventEmitter(),{ready:true,backend:'id7',targets:'map:1088x480',video(){return invalid;},frame(){throw Error('invalid ref');}});
+ const attempt=attach(broken,()=>now);
+ assert(!attempt.push(f,p));assert(!attempt.push(f,p));
+}
 const stream=attach(client,()=>now);
 let buf=Buffer.alloc(0),n=0;
 process.stdin.on('data',chunk=>{

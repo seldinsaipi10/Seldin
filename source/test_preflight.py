@@ -28,4 +28,13 @@ class PreflightTests(unittest.TestCase):
         with self.assertRaises(ValueError): inspect_text('a'*(1024*1024+1))
     def test_visible_renderer_not_permission(self):
         self.assertTrue(inspect_text('Cluster renderer Connected').release_blocked)
+    def test_negated(self):
+        self.assertFalse(inspect_text('Cluster renderer not connected').renderer_connected)
+    def test_lost(self):
+        self.assertFalse(inspect_text('Cluster renderer Connected\nCluster renderer: disconnected').renderer_connected)
+    def test_decimal(self):
+        self.assertFalse(inspect_text('10,0 fps').zero_fps_seen)
+        self.assertTrue(inspect_text('0,0 fps').zero_fps_seen)
+    def test_recovery(self):
+        self.assertEqual(inspect_text(self.text+'\n15 fps').verdict,'MIXED_FPS')
 if __name__=='__main__': unittest.main()

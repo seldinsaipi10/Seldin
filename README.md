@@ -1,12 +1,16 @@
-# SELDO FrontCam Diagnose – v0.3.2
+# SELDO FrontCam Diagnose – v0.3.3
 
 **Experimenteller Quellcode, nur für lokale Simulation. Keine Hardwarefreigabe. Nicht am Fahrzeug installieren.**
 
 Zielplattform: BMW 540d G30, Baujahr 2019, MGU-high / iDrive 7. Firmware-Referenz P18_23w44.2-1-3.
 
-Diese Version enthält eine manuelle Diagnose und einen synthetischen MGU-/RHMI-/Store-Test. Sie liefert **kein Live-Kamerabild im Kombiinstrument**, verwendet keine Kamera- oder Kombi-Steuerbefehle und kommuniziert im App-Code nicht mit dem Fahrzeugnetz. Die echte SDK-/Platform-Integration, Berechtigungen, Kameras und Hardware wurden nicht geprüft. Die Simulation beweist weder Kompatibilität noch Risikofreiheit. Der öffentliche [HTTPS-Testkatalog](https://raw.githubusercontent.com/seldinsaipi10/Seldin/main/test-032/catalog.json) enthält ausschließlich die optionale Diagnoseversion für Prüfstände. Der Abruf auf einer realen MGU wurde nicht getestet.
+Diese Version enthält eine manuelle Diagnose und einen synthetischen MGU-/RHMI-/Store-Test. Sie liefert **kein Live-Kamerabild im Kombiinstrument**, verwendet keine Kamera- oder Kombi-Steuerbefehle und kommuniziert im App-Code nicht mit dem Fahrzeugnetz. Die echte SDK-/Platform-Integration, Berechtigungen, Kameras und Hardware wurden nicht geprüft. Die Simulation beweist weder Kompatibilität noch Risikofreiheit. Der öffentliche [HTTPS-Testkatalog](https://raw.githubusercontent.com/seldinsaipi10/Seldin/main/test-033/catalog.json) enthält ausschließlich die optionale Diagnoseversion für Prüfstände. Der Abruf auf einer realen MGU wurde nicht getestet.
 
 Der manuelle ICAM2-Vergleich nutzt die HWEL aus einem vorhandenen Bericht. Die Einordnung beruht auf [einem G30-Vergleichsfall](https://github.com/IterioDev/car-apps/issues/43#issuecomment-7344102620). Ein passendes Baujahr allein identifiziert das Steuergerät nicht. Die App liest es nicht aus. Python 3.10+ und Node.js 18+ sind für die lokalen Tests empfohlen. Beim Build wird das lokale Verzeichnis `package/` ersetzt.
+
+## Videoprüfung
+
+„Video-Selbsttest ohne Kamera“ prüft die Farbflächen eines künstlichen Bildes im Speicher. Das mitgelieferte Modul verarbeitet I420. Die App verbindet sich weder mit einem Kameradienst noch mit dem Kombi-Renderer. Der [Videotest](bench-video/README.md) lief mit 45 künstlichen Bildern, einem simulierten Ausgabeziel und dem aus dem Archiv entpackten Modul. Testumgebung Node 24, Python 3.12. Keine Aussage über die BMW-Laufzeit. Der separate Offline-Parser unterscheidet nun verneinte Verbindungen, Dezimalkommas und gemischte Bildraten.
 
 ## Lokale Tests
 
@@ -21,7 +25,7 @@ node simulator/fake_mgu.js package
 python3 simulator/fake_store.py USB/mgu-repo/seldo-frontcam
 ```
 
-Erneut geprüft am 23.12.2026: 49/49 synthetische Laufzeitszenarien, 10/10 Fake-Store-Szenarien, 10/10 Offline-Preflight-Tests und Paketstrukturtest bestanden. Ein zuvor fehlendes synthetisches Testfixture wurde ergänzt. Aktuelle Ergebnisse in `simulator/runtime-032.json` und `simulator/store-032.json`. `simulator/PRUEFBERICHT.txt` dokumentiert die frühere Version 0.3.1.
+Erneut geprüft am 23.12.2026: 54/54 synthetische Laufzeitszenarien, 10/10 Fake-Store-Szenarien, 14/14 Offline-Preflight-Tests und Paketstrukturtest bestanden. Ein zuvor fehlendes synthetisches Testfixture wurde ergänzt. Aktuelle Ergebnisse in `simulator/runtime-033.json` und `simulator/store-033.json`. `simulator/PRUEFBERICHT.txt` dokumentiert die frühere Version 0.3.1.
 
 ## Referenzen
 

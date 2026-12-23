@@ -14,6 +14,10 @@ with tarfile.open(p) as t:
     assert not pkg.get('mguAppStartType') and not pkg.get('mguInternet')
     assert not any('node_modules' in n or n.endswith('.so') or n.endswith('component.json') for n in t.getnames())
     assert pkg['main']=='javascript/app.js'
+    assert read('javascript/front.js')==(base/'bench-video/front.js').read_bytes()
+    assert read('javascript/app.js')==(base/'source/app.js').read_bytes()
+    assert app['optional'] and not app.get('requires')
+    assert hashlib.sha256((folder/app['icon']).read_bytes()).hexdigest()==app['iconSha256']
     manifest=json.loads(read('manifest.json'))
     assert not any(any(s in k.lower() for s in ('camera','icam','kombi','diag','parking','vehicle.vehicle')) for k in manifest['proxies'])
     desc=json.loads(read('rhmiData/application.json'))

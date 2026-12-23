@@ -9,7 +9,7 @@ from mgu_platform import PLATFORM_PROXIES, PLATFORM_SERVICES
 HERE=Path(__file__).resolve().parent
 BASE=HERE.parent
 ID='seldo_g30_frontcam_diag'
-VER='0.3.2'
+VER='0.3.3'
 TITLE='FrontCam Diagnose (Test)'
 DESC='Nur Pruefstand. Kein Livebild. Manuelle G30-ID7-Diagnose. Nicht am Fahrzeug getestet.'
 P=BASE/'package'
@@ -25,8 +25,10 @@ def options(prefix):
 def result(name,title,rows):
     return (name,title,[label(name+'_'+str(i),v) for i,v in enumerate(rows)]+[button(name+'_BACK','Zurueck zur Diagnose')])
 screens=[
-('MAIN',TITLE,[label('NOTICE','Keine Livekamera - Diagnoseversion'),button('HARDWARE','ICAM2-Kennung vergleichen'),button('REPORT','Beispielfall G30'),button('CHECK','Neue manuelle Pruefung'),button('ABOUT','Grenzen und Sicherheit')]),
+('MAIN',TITLE,[label('NOTICE','Keine Livekamera - Diagnoseversion'),button('VIDEO','Video-Selbsttest ohne Kamera'),button('HARDWARE','ICAM2-Kennung vergleichen'),button('REPORT','Beispielfall G30'),button('CHECK','Neue manuelle Pruefung'),button('ABOUT','Grenzen und Sicherheit')]),
 ('HW','ICAM2 aus Diagnosebericht',[label('HW_Q','HWEL der Kamera manuell auswaehlen'),button('HW_A','0000207D'),button('HW_B','0000807D'),button('HW_C','Andere / unbekannt'),button('HW_BACK','Zurueck')]),
+result('VIDEO_OK','Bildformat geprüft',['Testbild korrekt umgewandelt.','Keine BMW-Videoquelle angeschlossen.','Tachoausgabe nicht geprüft.']),
+result('VIDEO_FAIL','Bildformat fehlerhaft',['Videotest fehlgeschlagen.','Keine Tachoausgabe.']),
 result('V1','Hinweis auf ICAM2 V1',['G30-Vergleichsfall: Recorder blieb aus.','BMW-Parkbild kann trotzdem funktionieren.','Keine Freigabe fuer Livebild.']),
 result('V2','Hinweis auf ICAM2 V2',['G30-Vergleichsfall: Recorder funktionierte.','Kein Nachweis fuer dieses Fahrzeug.','Diese App zeigt kein Livebild.']),
 result('UNIDENTIFIED','Version offen',['Nur HWEL des Kamerasteuergeraets nutzen.','Baujahr und Bildrate reichen nicht aus.']),
@@ -105,6 +107,7 @@ def build():
     dump(P/'config'/'base.json',{'rhmiLoadingEnabled':True,'entryPointLoadingEnabled':True,'settings':{ID:{}}})
     (P/'javascript').mkdir()
     for f in ('app.js','flow.js'):shutil.copy(HERE/f,P/'javascript'/f)
+    shutil.copy(BASE/'bench-video'/'front.js',P/'javascript'/'front.js')
     rh=P/'rhmiData'
     dump(rh/'application.json',{'schemaVersion':'1.3.0','application':{'uuid':u('app'),'type':'OnlineApp','name':ID,'vendor':'Seldo','version':VER,'defaultLanguage':'en_GB','stringBundleUuid':u('strings'),'resourceBundleUuid':u('resources'),'entryPoints':[{'name':ID.upper()+'_ENTRY','uuid':u('entry'),'textId':'SID_TITLE','icon':'frontcam.png','insertionStateId':20974,'insertionFocusId':2,'insertionMode':'INSERT_BELOW','insertionOrder':0,'insertionPriority':0,'previewType':'NONE','bookmarkable':True,'private':False,'appearance':'DEFAULT','isGroupHeader':False,'insertionGroup':0}],'uiDescriptions':[{'applicationFilePath':'./uiDescriptions/ID7/application.xml','uiDescriptionFilePath':'./uiDescriptions/ID7/uiDescription.json','hmi':['ID7']}],'variantGroups':[{'stringsPath':'./variantGroups/Common/texts','resourcesPath':'./variantGroups/Common/images','hmi':['ID7'],'brands':['BMW']}]}})
     x,d,s=build_ui(); dr=rh/'uiDescriptions'/'ID7';dr.mkdir(parents=True)
@@ -113,7 +116,14 @@ def build():
     im=rh/'variantGroups'/'Common'/'images';im.mkdir(parents=True)
     (im/'frontcam.png').write_bytes(icon());(OUT/'frontcam.png').write_bytes(icon())
     tgz=OUT/(ID+'@'+VER+'.tgz')
-    with tarfile.open(tgz,'w:gz') as f:f.add(P,arcname='package')
+    import gzip
+    def normalize(t):
+        t.uid=t.gid=t.mtime=0
+        t.uname=t.gname=''
+        t.mode=0o755 if t.isdir() else 0o644
+        return t
+    with tgz.open('wb') as raw, gzip.GzipFile(filename='',fileobj=raw,mode='wb',mtime=0) as compressed:
+        with tarfile.open(fileobj=compressed,mode='w') as f:f.add(P,arcname='package',filter=normalize)
     data=tgz.read_bytes()
     dump(OUT/'catalog.json',{'schema':2,'components':[{'id':ID,'kind':'app','title':TITLE,'description':DESC,'version':VER,'author':'Seldo','artifact':{'name':tgz.name,'size':len(data),'sha256':hashlib.sha256(data).hexdigest(),'url':tgz.name},'icon':'frontcam.png','iconSha256':hashlib.sha256(icon()).hexdigest(),'optional':True,'uninstallable':True,'mguHmi':['ID7']}]})
     print(tgz, len(data),'bytes')

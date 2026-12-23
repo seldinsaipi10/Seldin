@@ -67,7 +67,7 @@ function setup(){
   ensureRunning();
   rhmi=app.rhmiApplication;
   if(!rhmi)throw new Error('No RHMI available');
-  var known={};
+  var known=Object.create(null);
   flow.states.forEach(function(name){
     var state=rhmi.getByName(name);
     if(!state||typeof state.updateResources!=='function')throw new Error('Missing RHMI state '+name);
@@ -76,16 +76,26 @@ function setup(){
   rhmi.on('applicationStackChanged',function(stack){
     if(!running())return;
     stackRevision++;
-    var visible=stack&&Object.prototype.hasOwnProperty.call(stack,'ROOT_APP');
-    if(!visible){current=null;}
-    else{
-      var list=Array.isArray(stack.ROOT_APP)?stack.ROOT_APP:[];
-      for(var i=list.length-1;i>=0;i--){
-        var name=known[String(list[i])];
-        if(name){current=name;break;}
-      }
-    }
+    var list=stack&&Array.isArray(stack.ROOT_APP)?stack.ROOT_APP:[];
+    current=list.length?known[String(list[list.length-1])]||null:null;
+    var visible=current!==null;
     invoke(function(){return visible?app.registerHmiVisible():app.unregisterHmiVisible();}).catch(log);
+  });
+  wire('VIDEO','MAIN',function(){
+    var ok=false;
+    try{
+      var video=require('./front'), y=640*480;
+      var src=Buffer.alloc(video.SIZE,64);
+      src.fill(96,y,y+y/4);src.fill(160,y+y/4);
+      var dst=video.atlas(src);
+      ok=dst.length===460800&&dst.slice(0,y).equals(src.slice(0,y));
+      for(var i=0;ok&&i<240;i++){
+        var row=y+640*i,u=y+320*i,v=u+y/4;
+        ok=dst.slice(row,row+320).equals(src.slice(u,u+320))&&
+          dst.slice(row+320,row+640).equals(src.slice(v,v+320));
+      }
+    }catch(e){log(e);}
+    return open(ok?'VIDEO_OK':'VIDEO_FAIL');
   });
   wire('HARDWARE','MAIN',function(){return open('HW');});
   wire('HW_A','HW',function(){return open('V1');});

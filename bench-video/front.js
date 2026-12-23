@@ -18,7 +18,7 @@ function attach(client,clock){
   function clear(){
     clearTimeout(timer);
     const old=ref;ref=null;
-    if(old!==null)client.drop(old);
+    if(old!==null){try{client.drop(old);}catch(e){stop();}}
   }
   function stop(){
     if(closed)return;
@@ -30,6 +30,7 @@ function attach(client,clock){
   function push(frame,state){
     if(closed)return false;
     const now=clock();
+    if(!Number.isFinite(now)){stop();return false;}
     const m=/(?:^|,)map:(\d+)x(\d+)(?:,|$)/.exec(client.targets);
     const fresh=t=>Number.isFinite(t)&&now>=t&&now-t<=150;
     if(!client.ready||client.backend!=='id7'||client.quarantine||!m||
@@ -44,9 +45,10 @@ function attach(client,clock){
       if(ref===null)ref=client.video({target:'map',x:2*Math.floor((+m[1]-W)/4),
         y:2*Math.floor((+m[2]-H)/4),w:W,h:H,vw:W,vh:H,stall_ms:250,
         contend:0,yield:1,guide_hold:1});
-      if(!client.frame(ref,atlas(frame.data),++seq)){clear();return false;}
+      if(closed||!Number.isSafeInteger(ref)||ref<=0){ref=null;stop();return false;}
+      if(!client.frame(ref,atlas(frame.data),++seq)||closed){clear();return false;}
       last=frame.at;
-      clearTimeout(timer);timer=setTimeout(clear,200);
+      clearTimeout(timer);timer=setTimeout(clear,Math.max(1,150-Math.max(now-frame.at,now-state.at)));
       return true;
     }catch(err){stop();throw err;}
   }
