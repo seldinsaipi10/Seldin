@@ -1,0 +1,12 @@
+{
+  "id": "seldo_g30_frontcam_diag",
+  "version": "0.3.5",
+  "title": "FrontCam Diagnose (Test)",
+  "description": "Nur Pruefstand. Kein Livebild. Manuelle G30-ID7-Diagnose. Nicht am Fahrzeug getestet.",
+  "author": "Seldo",
+  "mguHmi": [
+    "ID7"
+  ],
+  "optional": true,
+  "uninstallable": true
+}

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "components": [
+    {
+      "id": "seldo_g30_frontcam_diag",
+      "kind": "app",
+      "path": "source",
+      "build": {
+        "python": "source/store_build.py",
+        "args": []
+      },
+      "optional": true,
+      "uninstallable": true,
+      "mguHmi": [
+        "ID7"
+      ]
+    }
+  ]
+}
