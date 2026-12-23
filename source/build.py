@@ -9,9 +9,9 @@ from mgu_platform import PLATFORM_PROXIES, PLATFORM_SERVICES
 HERE=Path(__file__).resolve().parent
 BASE=HERE.parent
 ID='seldo_g30_frontcam_diag'
-VER='0.3.1'
-TITLE='FrontCam Diagnose'
-DESC='Manuelle Kamera-Diagnose fuer G30 ID7. Keine Livekamera, keine ECU-Steuerung.'
+VER='0.3.2'
+TITLE='FrontCam Diagnose (Test)'
+DESC='Nur Pruefstand. Kein Livebild. Manuelle G30-ID7-Diagnose. Nicht am Fahrzeug getestet.'
 P=BASE/'package'
 OUT=BASE/'USB'/'mgu-repo'/'seldo-frontcam'
 def dump(path,ob):
@@ -25,8 +25,12 @@ def options(prefix):
 def result(name,title,rows):
     return (name,title,[label(name+'_'+str(i),v) for i,v in enumerate(rows)]+[button(name+'_BACK','Zurueck zur Diagnose')])
 screens=[
-('MAIN',TITLE,[label('NOTICE','Keine Livekamera - Diagnoseversion'),button('REPORT','Bisheriger Befund (Fotos)'),button('CHECK','Neue manuelle Pruefung'),button('ABOUT','Grenzen und Sicherheit')]),
-result('OBSERVED','Bisheriger Befund',['BMW G30 540d - iDrive 7','P18_23w44.2-1-3','BMW Frontansicht: sichtbar','Cluster-Renderer: verbunden','Recorder OFF / 0 fps gemeldet','ICAM2-Hardware noch unbekannt']),
+('MAIN',TITLE,[label('NOTICE','Keine Livekamera - Diagnoseversion'),button('HARDWARE','ICAM2-Kennung vergleichen'),button('REPORT','Beispielfall G30'),button('CHECK','Neue manuelle Pruefung'),button('ABOUT','Grenzen und Sicherheit')]),
+('HW','ICAM2 aus Diagnosebericht',[label('HW_Q','HWEL der Kamera manuell auswaehlen'),button('HW_A','0000207D'),button('HW_B','0000807D'),button('HW_C','Andere / unbekannt'),button('HW_BACK','Zurueck')]),
+result('V1','Hinweis auf ICAM2 V1',['G30-Vergleichsfall: Recorder blieb aus.','BMW-Parkbild kann trotzdem funktionieren.','Keine Freigabe fuer Livebild.']),
+result('V2','Hinweis auf ICAM2 V2',['G30-Vergleichsfall: Recorder funktionierte.','Kein Nachweis fuer dieses Fahrzeug.','Diese App zeigt kein Livebild.']),
+result('UNIDENTIFIED','Version offen',['Nur HWEL des Kamerasteuergeraets nutzen.','Baujahr und Bildrate reichen nicht aus.']),
+result('OBSERVED','Beispielfall G30',['BMW G30 540d - iDrive 7','P18_23w44.2-1-3','BMW Frontansicht: sichtbar','Cluster-Renderer: verbunden','Recorder OFF / 0 fps gemeldet','ICAM2-Hardware noch unbekannt']),
 result('LIMITS','Sicherheit',['Nur im Stand bedienen.','Keine Kamera- oder Tacho-Steuerung.','Keine ECU-Daten werden gelesen.','Keine Live-Pruefung; keine Codierung.','Fahrzeugtest fehlt.']),
 ('OEM','Pruefung 1 von 3',[label('OEM_Q','Zeigt BMWs eigene Parkkamera vorne ein Bild?')]+options('OEM')),
 ('CLUSTER','Pruefung 2 von 3',[label('CLUSTER_Q','Meldet die andere App Cluster connected?')]+options('CLUSTER')),
@@ -111,6 +115,6 @@ def build():
     tgz=OUT/(ID+'@'+VER+'.tgz')
     with tarfile.open(tgz,'w:gz') as f:f.add(P,arcname='package')
     data=tgz.read_bytes()
-    dump(OUT/'catalog.json',{'schema':2,'components':[{'id':ID,'kind':'app','title':TITLE,'description':DESC,'version':VER,'author':'Seldo','artifact':{'name':tgz.name,'size':len(data),'sha256':hashlib.sha256(data).hexdigest(),'url':tgz.name},'icon':'frontcam.png','iconSha256':hashlib.sha256(icon()).hexdigest(),'uninstallable':True,'mguHmi':['ID7']}]})
+    dump(OUT/'catalog.json',{'schema':2,'components':[{'id':ID,'kind':'app','title':TITLE,'description':DESC,'version':VER,'author':'Seldo','artifact':{'name':tgz.name,'size':len(data),'sha256':hashlib.sha256(data).hexdigest(),'url':tgz.name},'icon':'frontcam.png','iconSha256':hashlib.sha256(icon()).hexdigest(),'optional':True,'uninstallable':True,'mguHmi':['ID7']}]})
     print(tgz, len(data),'bytes')
 if __name__=='__main__':build()

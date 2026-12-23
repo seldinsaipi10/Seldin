@@ -74,6 +74,13 @@ async function sequence(u,o,c,r){u.press('CHECK');await tick();u.press('OEM_'+o)
   await test('Start, App-Kachel, Bericht, Sicherheit, zurueck',async()=>{
     const u=makeUnit();await tick();assert(u.ready);assert.equal(u.view,'MAIN');u.press('REPORT');await tick();assert.equal(u.view,'OBSERVED');u.press('OBSERVED_BACK');await tick();u.press('ABOUT');await tick();assert.equal(u.view,'LIMITS');u.press('LIMITS_BACK');await tick();assert.equal(u.view,'MAIN');
   });
+  for(const [key,dest] of [['A','V1'],['B','V2'],['C','UNIDENTIFIED'],['BACK','MAIN']]){
+    await test('Manual HWEL '+key,async()=>{
+      const u=makeUnit();await tick();u.press('HARDWARE');await tick();assert.equal(u.view,'HW');
+      u.press('HW_'+key);await tick();assert.equal(u.view,dest);
+      if(dest!=='MAIN'){u.press(dest+'_BACK');await tick();assert.equal(u.view,'MAIN');}
+    });
+  }
   // Each of the 27 manual input combinations against an independently written expected table.
   for(const o of ['YES','NO','UNKNOWN'])for(const c of ['YES','NO','UNKNOWN'])for(const r of ['YES','NO','UNKNOWN']){
     await test('Kamera '+o+' / Renderer '+c+' / Recorder OFF+0fps '+r,async()=>{

@@ -87,6 +87,10 @@ function setup(){
     }
     invoke(function(){return visible?app.registerHmiVisible():app.unregisterHmiVisible();}).catch(log);
   });
+  wire('HARDWARE','MAIN',function(){return open('HW');});
+  wire('HW_A','HW',function(){return open('V1');});
+  wire('HW_B','HW',function(){return open('V2');});
+  wire('HW_C','HW',function(){return open('UNIDENTIFIED');});
   wire('REPORT','MAIN',function(){return open('OBSERVED');});
   wire('CHECK','MAIN',function(){answers={};return open('OEM');});
   wire('ABOUT','MAIN',function(){return open('LIMITS');});
