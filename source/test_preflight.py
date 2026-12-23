@@ -4,6 +4,18 @@ from preflight import inspect_text
 class PreflightTests(unittest.TestCase):
     def setUp(self):
         self.text=Path(__file__).with_name('g30-observations.txt').read_text()
+    def test_down(self):
+        r=inspect_text('Receiver down\nCamera ECU SIGNAL_UNFILLED/SIGNAL_UNFILLED/255\nDR mode: not requested\nCamera views being checked...')
+        self.assertEqual(r.verdict,'RECEIVER_DOWN')
+        self.assertFalse(r.recorder_stayed_off)
+    def test_pending(self):
+        self.assertEqual(inspect_text('SIGNAL_UNFILLED').verdict,'STATUS_INCOMPLETE')
+    def test_multiple_snapshots(self):
+        self.assertEqual(inspect_text(self.text+'\nReceiver down',oem_camera_working=True).verdict,'AMBIGUOUS_STATUS')
+    def test_turn_independent(self):
+        r=inspect_text('Receiver is not running\nFront view not given, asking view 5')
+        self.assertTrue(r.front_request_denied_seen)
+        self.assertEqual(r.verdict,'RECEIVER_DOWN')
     def test_case(self):
         r=inspect_text(self.text, oem_camera_working=True)
         self.assertEqual(r.verdict,'RECORDER_MODE_NOT_APPLIED')

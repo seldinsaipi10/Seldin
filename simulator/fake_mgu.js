@@ -72,6 +72,16 @@ function makeUnit(fault={}) {
 async function test(name,fn){try{await fn();cases.push({name,status:'PASS'});}catch(e){cases.push({name,status:'FAIL',detail:e.message});}}
 async function sequence(u,o,c,r){u.press('CHECK');await tick();u.press('OEM_'+o);await tick();u.press('CLUSTER_'+c);await tick();u.press('RECORDER_'+r);await tick();}
 (async()=>{
+  for(const [key,dest] of [['TV_DENIED','NO_FRONT'],['TV_ON','NO_OUTPUT'],['TV_OTHER','TV_UNKNOWN'],['RX_DOWN','RX_STOPPED'],['RX_WAIT','RX_PENDING']]){
+    await test('Independent status '+key,async()=>{
+      const u=makeUnit();await tick();
+      for(const button of key.startsWith('TV')?['TURN']:['CHECK','OEM_YES','CLUSTER_YES']){
+        u.press(button);await tick();
+      }
+      u.press(key);await tick();assert.equal(u.view,dest);
+      u.press(dest+'_BACK');await tick();assert.equal(u.view,'MAIN');
+    });
+  }
   await test('Start, App-Kachel, Bericht, Sicherheit, zurueck',async()=>{
     const u=makeUnit();await tick();assert(u.ready);assert.equal(u.view,'MAIN');u.press('REPORT');await tick();assert.equal(u.view,'OBSERVED');u.press('OBSERVED_BACK');await tick();u.press('ABOUT');await tick();assert.equal(u.view,'LIMITS');u.press('LIMITS_BACK');await tick();assert.equal(u.view,'MAIN');
   });

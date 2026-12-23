@@ -18,6 +18,7 @@ class Report:
     recorder_stayed_off: bool
     zero_fps_seen: bool
     no_camera_seen: bool
+    front_request_denied_seen: bool
     verdict: str
     rationale: str
     native_surface: str
@@ -42,6 +43,7 @@ def inspect_text(text: str, *, oem_camera_working: bool | None = None,
     rates = re.findall(r'(?<![\d.,-])(\d+(?:[.,]\d+)?)\s*fps\b', text, re.I)
     renderers = re.findall(r'cluster[ \t]+renderer[ \t:=-]*(not[ \t]+connected|disconnected|connected)\b', text, re.I)
     checks = {
+        'front_request_denied_seen': bool(re.search(r'\bfront view not given\b',text,re.I)),
         'renderer_connected': bool(renderers and renderers[-1].lower() == 'connected'),
         'recorder_request_seen': bool(re.search(r'\bDR_ACTIVE\b', text, re.I)),
         'recorder_stayed_off': bool(re.search(r'(?:camera\s+ECU|XView3D\s+(?:gave\s+no\s+front\s+view|shows))[^\n]*\bOFF\s*/', text, re.I)),
@@ -49,7 +51,15 @@ def inspect_text(text: str, *, oem_camera_working: bool | None = None,
         'no_camera_seen': bool(re.search(r'\b(?:no camera|no drive-recorder cameras(?: found)?|front view not given|the camera did not answer)\b', text, re.I)),
     }
     rejected = checks['recorder_request_seen'] and checks['recorder_stayed_off'] and checks['zero_fps_seen']
-    if len(rates)>1 and any(float(v.replace(',','.'))>0 for v in rates) and any(float(v.replace(',','.'))==0 for v in rates):
+    down = re.search(r'\breceiver[ \t:=-]+(?:down|(?:is )?not running)\b',text,re.I)
+    pending = re.search(r'\b(?:SIGNAL_UNFILLED|being checked|DR mode:?\s+not requested)\b',text,re.I)
+    if (down or pending) and (checks['recorder_request_seen'] or checks['recorder_stayed_off'] or rates):
+        verdict,reason='AMBIGUOUS_STATUS','Incomplete or mixed observations. Check each receiver snapshot separately.'
+    elif down:
+        verdict,reason='RECEIVER_DOWN','Recorder receiver is down. No inference about Turn View or camera hardware.'
+    elif pending:
+        verdict,reason='STATUS_INCOMPLETE','Camera status incomplete or recorder mode not requested. No hardware diagnosis.'
+    elif len(rates)>1 and any(float(v.replace(',','.'))>0 for v in rates) and any(float(v.replace(',','.'))==0 for v in rates):
         verdict,reason='MIXED_FPS','Both stopped and positive frame rates reported. Compare a single receiver session.'
     elif rejected and oem_camera_working is True:
         verdict = 'RECORDER_MODE_NOT_APPLIED'

@@ -1,4 +1,4 @@
-# SELDO FrontCam Diagnose – v0.3.4
+# SELDO FrontCam Diagnose – v0.3.5
 
 **Experimenteller Quellcode, nur für lokale Simulation. Keine Hardwarefreigabe. Nicht am Fahrzeug installieren.**
 
@@ -7,6 +7,10 @@ Zielplattform: BMW 540d G30, Baujahr 2019, MGU-high / iDrive 7. Firmware-Referen
 Diese Version enthält eine manuelle Diagnose und einen synthetischen MGU-/RHMI-/Store-Test. Sie liefert **kein Live-Kamerabild im Kombiinstrument**, verwendet keine Kamera- oder Kombi-Steuerbefehle und kommuniziert im App-Code nicht mit dem Fahrzeugnetz. Die echte SDK-/Platform-Integration, Berechtigungen, Kameras und Hardware wurden nicht geprüft. Die Simulation beweist weder Kompatibilität noch Risikofreiheit. Der öffentliche [HTTPS-Testkatalog](https://raw.githubusercontent.com/seldinsaipi10/Seldin/main/test-033/catalog.json) enthält ausschließlich die optionale Diagnoseversion für Prüfstände. Der Abruf auf einer realen MGU wurde nicht getestet.
 
 Der manuelle ICAM2-Vergleich nutzt die HWEL aus einem vorhandenen Bericht. Die Einordnung beruht auf [einem G30-Vergleichsfall](https://github.com/IterioDev/car-apps/issues/43#issuecomment-7344102620). Ein passendes Baujahr allein identifiziert das Steuergerät nicht. Die App liest es nicht aus. Python 3.10+ und Node.js 18+ sind für die lokalen Tests empfohlen. Beim Build wird das lokale Verzeichnis `package/` ersetzt.
+
+## Änderungen in 0.3.5
+
+„Turn View im Tacho prüfen“ wertet die manuell ausgewählte Frontkamera-Meldung unabhängig vom Recorder aus. Die Recorder-Prüfung unterscheidet einen gestoppten Empfänger, unvollständige Signale und OFF bei einer aktiven Anfrage. Der Offline-Parser markiert widersprüchliche Beobachtungen als unklar. Pro Prüfung nur einen Zeitpunkt verwenden. [Turn View und Drive Recorder](https://github.com/IterioDev/car-apps#readme) nutzen getrennte Empfänger.
 
 ## Änderungen in 0.3.4
 
@@ -29,7 +33,7 @@ node simulator/fake_mgu.js package
 python3 simulator/fake_store.py USB/mgu-repo/seldo-frontcam
 ```
 
-Erneut geprüft am 23.12.2026: 56/56 synthetische Laufzeitszenarien, 10/10 Fake-Store-Szenarien, 14/14 Offline-Preflight-Tests und Paketstrukturtest bestanden. Ein zuvor fehlendes synthetisches Testfixture wurde ergänzt. Aktuelle Ergebnisse in `simulator/runtime-034.json` und `simulator/store-034.json`. `simulator/PRUEFBERICHT.txt` dokumentiert die frühere Version 0.3.1.
+Erneut geprüft am 23.12.2026: 61/61 synthetische Laufzeitszenarien, 10/10 Fake-Store-Szenarien, 18/18 Offline-Preflight-Tests und Paketstrukturtest bestanden. Ein zuvor fehlendes synthetisches Testfixture wurde ergänzt. Aktuelle Ergebnisse in `simulator/runtime-035.json` und `simulator/store-035.json`. `simulator/PRUEFBERICHT.txt` dokumentiert die frühere Version 0.3.1.
 
 ## Referenzen
 

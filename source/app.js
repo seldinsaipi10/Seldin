@@ -102,6 +102,12 @@ function setup(){
     }catch(e){log(e);}
     return open(ok?'VIDEO_OK':'VIDEO_FAIL');
   });
+  wire('TURN','MAIN',function(){return open('TURN_STATUS');});
+  wire('TV_DENIED','TURN_STATUS',function(){return open('NO_FRONT');});
+  wire('TV_ON','TURN_STATUS',function(){return open('NO_OUTPUT');});
+  wire('TV_OTHER','TURN_STATUS',function(){return open('TV_UNKNOWN');});
+  wire('RX_DOWN','RECORDER',function(){return open('RX_STOPPED');});
+  wire('RX_WAIT','RECORDER',function(){return open('RX_PENDING');});
   wire('COMPARE','RECORDER_FAIL',function(){return open('HW');});
   wire('HARDWARE','MAIN',function(){return open('HW');});
   wire('HW_A','HW',function(){return open('V1');});

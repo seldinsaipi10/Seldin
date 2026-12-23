@@ -9,7 +9,7 @@ from mgu_platform import PLATFORM_PROXIES, PLATFORM_SERVICES
 HERE=Path(__file__).resolve().parent
 BASE=HERE.parent
 ID='seldo_g30_frontcam_diag'
-VER='0.3.4'
+VER='0.3.5'
 TITLE='FrontCam Diagnose (Test)'
 DESC='Nur Pruefstand. Kein Livebild. Manuelle G30-ID7-Diagnose. Nicht am Fahrzeug getestet.'
 P=BASE/'package'
@@ -25,7 +25,7 @@ def options(prefix):
 def result(name,title,rows):
     return (name,title,[label(name+'_'+str(i),v) for i,v in enumerate(rows)]+[button(name+'_BACK','Zurück zur Diagnose')])
 screens=[
-('MAIN',TITLE,[label('NOTICE','Keine Livekamera - Diagnoseversion'),button('VIDEO','Video-Selbsttest ohne Kamera'),button('HARDWARE','ICAM2-Kennung vergleichen'),button('REPORT','Beispielfall G30'),button('CHECK','Neue manuelle Prüfung'),button('ABOUT','Grenzen und Sicherheit')]),
+('MAIN',TITLE,[label('NOTICE','Keine Livekamera - Diagnoseversion'),button('TURN','Turn View im Tacho prüfen'),button('VIDEO','Video-Selbsttest ohne Kamera'),button('HARDWARE','ICAM2-Kennung vergleichen'),button('REPORT','Beispielfall G30'),button('CHECK','Neue manuelle Prüfung'),button('ABOUT','Grenzen und Sicherheit')]),
 ('HW','ICAM2 aus Diagnosebericht',[label('HW_Q','HWEL der Kamera manuell auswählen'),button('HW_A','0000207D'),button('HW_B','0000807D'),button('HW_C','Andere / unbekannt'),button('HW_BACK','Zurück')]),
 result('VIDEO_OK','Bildformat geprüft',['I420 und NV12 zeilenweise geprüft.','Keine BMW-Videoquelle angeschlossen.','Tachoausgabe nicht geprüft.']),
 result('VIDEO_FAIL','Bildformat fehlerhaft',['Videotest fehlgeschlagen.','Keine Tachoausgabe.']),
@@ -36,7 +36,23 @@ result('OBSERVED','Beispielfall G30',['BMW G30 540d - iDrive 7','P18_23w44.2-1-3
 result('LIMITS','Sicherheit',['Nur im Stand bedienen.','Keine Kamera- oder Tacho-Steuerung.','Keine ECU-Daten werden gelesen.','Keine Live-Prüfung; keine Codierung.','Fahrzeugtest fehlt.']),
 ('OEM','Prüfung 1 von 3',[label('OEM_Q','Zeigt BMWs eigene Parkkamera vorne ein Bild?')]+options('OEM')),
 ('CLUSTER','Prüfung 2 von 3',[label('CLUSTER_Q','Steht beim Cluster-Renderer „Connected“?')]+options('CLUSTER')),
-('RECORDER','Prüfung 3 von 3',[label('RECORDER_Q','Recorder meldet OFF und 0 fps?')]+options('RECORDER')),
+('TURN_STATUS','Turn View – manuelle Angabe',[
+ label('TV_Q','Was steht bei Front camera request?'),
+ button('TV_DENIED','Front view not given'),
+ button('TV_ON','Front view on, aber kein Bild'),
+ button('TV_OTHER','Andere Meldung oder unbekannt'),
+ button('TURN_STATUS_BACK','Zurück')]),
+result('NO_FRONT','Frontansicht fehlt',['Turn View erhält die Frontansicht nicht.','Connected bestätigt nur den Renderer.','Der Recorder ist dafür nicht erforderlich.','Kein Nachweis für einen Kameradefekt.']),
+result('NO_OUTPUT','Kein Bild trotz Front view on',['Im Stand die Kartenansicht im Tacho prüfen.','Renderer-Status in Turn View nachsehen.','Waze im Tacho kann die Fläche belegen.','Die Meldung bestätigt keine Videobilder.']),
+result('TV_UNKNOWN','Turn View',['Status in Turn View im Stand ablesen.','Front camera request und Renderer prüfen.','Recorder-Status ist davon unabhängig.']),
+('RECORDER','Prüfung 3 von 3',[label('RECORDER_Q','Drive Recorder – aktuelle Anzeige'),
+ button('RX_DOWN','Receiver down / not running'),
+ button('RX_WAIT','Prüfung läuft / SIGNAL_UNFILLED'),
+ button('RECORDER_YES','DR_ACTIVE, ECU OFF und 0 fps'),
+ button('RECORDER_NO','Andere Werte'),
+ button('RECORDER_UNKNOWN','Unbekannt')]),
+result('RX_STOPPED','Empfänger aus',['Der Recorder empfängt derzeit nichts.','Prüfung abwarten, Status erneut lesen.','Keine Aussage über Turn View oder HWEL.']),
+result('RX_PENDING','Status offen',['Noch kein verwertbarer Kamerastatus.','Prüfung abwarten, getrennt auswerten.','SIGNAL_UNFILLED ist kein OFF-Nachweis.']),
 result('OEM_FAIL','Befund',['Originalkamera ohne Bild gemeldet.','BMW-Funktion zuerst prüfen lassen.']),
 result('RENDER_FAIL','Befund',['Cluster-Verbindung fehlt laut Eingabe.','Keine Eingriffe am Kombiinstrument.']),
 ('RECORDER_FAIL','Recorder ohne Bild',[
@@ -46,7 +62,7 @@ result('RENDER_FAIL','Befund',['Cluster-Verbindung fehlt laut Eingabe.','Keine E
  button('COMPARE','ICAM2 im Diagnosebericht vergleichen'),
  button('RECORDER_FAIL_BACK','Zurück zur Diagnose')]),
 result('INCONCLUSIVE','Befund',['Noch nicht genug Angaben.','Kompatibilitaet nicht bestätigt.']),
-result('STREAM_REPORTED','Befund',['OFF und 0 fps nicht gemeldet.','Das beweist keinen funktionierenden Stream.','Kein Livebild in dieser App.'])
+result('STREAM_REPORTED','Befund',['Fehlermuster nicht bestätigt.','Das beweist keinen funktionierenden Stream.','Kein Livebild in dieser App.'])
 ]
 # RHMI list structure from the MIT kit reference. No overlay or renderer.
 def build_ui():
