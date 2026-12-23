@@ -1,0 +1,53 @@
+VIRTUELLER MGU-TEST - FrontCam Diagnose v0.3.1
+=============================================
+Pruefprofil: BMW G30 540d / iDrive 7 / MGU High
+Firmware-Referenz: P18_23w44.2-1-3 (aus Nutzerfotos, NICHT emuliert)
+Datum: 19.12.2026
+Kosten: 0 EUR
+
+Pruefobjekt: echtes erzeugtes .tgz, lokal entpackt.
+Fake MGU: JavaScript-App wird unveraendert mit synthetischer OAP/RHMI-API
+ausgefuehrt. Keine originale BMW-Software, kein QEMU-Firmwareimage,
+keine physische Kamera, kein Fahrzeug. Kein Internetzugriff.
+
+Altversion 0.3.0: 37/45 Laufzeittests bestanden, 8 Fehler gefunden.
+  - Verspaetete / unsichtbare Menueaktionen wurden verarbeitet.
+  - SDK-Startfehler, fehlende RHMI, Ressourcenfehler / -timeout und
+    Entry-Mapping-Fehler konnten faelschlich Initialisierung zulassen.
+  - Bei Fehler in initialized() wurde eine Oeffnung versucht.
+
+Version 0.3.1: 45/45 Laufzeittests bestanden.
+  - Alle 27 Kombinationen der manuellen Eingaben.
+  - Start, Bericht, Navigation, Kachel, Home und Doppelklick.
+  - Nicht sichtbare Eingaben ignoriert.
+  - Fehlende / nicht antwortende SDK- und RHMI-Funktionen verhindern
+    Initialisierung der Diagnoseoberflaeche.
+  - App-Start-Timeout, Shutdown und spaete Antworten getestet.
+  - Kein Livebild wird behauptet oder freigegeben.
+  - Keine Kamera-/Kombi-/Diagnose-/Netzwerk-API im App-Code.
+
+Zusaetzlich 10/10 Fake-Store-Tests bestanden.
+  - Lokales Auspacken, Entfernen, Erhalt einer simulierten OEM-Datei.
+  - Ablehnung ungültiger ID8-/Hash-/Groessen-/Pfad-/Identitätsdaten.
+  - Manipulierte Archive und symbolische Links abgewiesen.
+  - Kein blindes Ueberschreiben einer vorhandenen Fake-Installation.
+
+Gesamt neue Version: 55/55 bestandene synthetische Szenarien.
+Weitere urspruengliche Paketstrukturtests sind ebenfalls bestanden.
+
+NICHT GETESTET UND NICHT FREIGEGEBEN:
+  - Echter BMW-Installationsdienst, SDK/Donor-Verlinkung, echte RHMI.
+  - Fahrzeug-Firmware P18_23w44.2-1-3, Startverhalten nach Installation.
+  - Physische Kamera, ICAM2, Drive Recorder, Kombi-Renderer, Video.
+  - Fahrzeugdiagnose unter realen Betriebsbedingungen.
+  - Die App zeigt KEIN Livebild und greift nicht auf Kameras zu.
+Dieser Bericht beweist KEINE Hardwarekompatibilitaet oder Risikofreiheit.
+
+Reproduzieren:
+  python source/build.py
+  node simulator/fake_mgu.js package
+  python simulator/fake_store.py USB/mgu-repo/seldo-frontcam
+  node source/test.js
+  python source/test_package.py
+
+Details: baseline.json, patched.json, store.json.

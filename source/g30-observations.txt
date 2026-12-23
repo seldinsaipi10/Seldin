@@ -1,0 +1,7 @@
+Synthetic fixture for local tests, not an exported vehicle log.
+Firmware P18_23w44.2-1-3
+Cluster renderer Connected
+No camera
+Receiver WAITING 0 fps
+Camera ECU OFF/SIDEVIEW_FRONT/0
+Camera proxy DR mode DR_ACTIVE
