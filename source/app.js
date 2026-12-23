@@ -53,9 +53,10 @@ function wire(name,source,fn) {
   if(!component||typeof component.on!=='function')throw new Error('Missing component '+name);
   component.on('action',function(){
     if(phase!=='ready'||current!==source||busy||opening)return;
+    var actionRevision=stackRevision;
     busy=true;
     invoke(function(){
-      if(phase==='ready'&&current===source)return fn();
+      if(phase==='ready'&&current===source&&actionRevision===stackRevision)return fn();
     }).catch(log).then(function(){busy=false;});
   });
 }
@@ -85,10 +86,14 @@ function setup(){
     var ok=false;
     try{
       var video=require('./front'), y=640*480;
-      var src=Buffer.alloc(video.SIZE,64);
-      src.fill(96,y,y+y/4);src.fill(160,y+y/4);
+      var src=Buffer.alloc(video.SIZE),nv=Buffer.alloc(video.SIZE);
+      for(var k=0;k<y;k++)src[k]=nv[k]=(k+Math.floor(k/640))%251;
+      for(var j=0;j<y/4;j++){
+        var c=(j+Math.floor(j/320))%251;
+        src[y+j]=nv[y+2*j]=c;src[y+y/4+j]=nv[y+2*j+1]=255-c;
+      }
       var dst=video.atlas(src);
-      ok=dst.length===460800&&dst.slice(0,y).equals(src.slice(0,y));
+      ok=dst.length===460800&&dst.equals(video.atlas(nv,'NV12'))&&dst.slice(0,y).equals(src.slice(0,y));
       for(var i=0;ok&&i<240;i++){
         var row=y+640*i,u=y+320*i,v=u+y/4;
         ok=dst.slice(row,row+320).equals(src.slice(u,u+320))&&
@@ -97,6 +102,7 @@ function setup(){
     }catch(e){log(e);}
     return open(ok?'VIDEO_OK':'VIDEO_FAIL');
   });
+  wire('COMPARE','RECORDER_FAIL',function(){return open('HW');});
   wire('HARDWARE','MAIN',function(){return open('HW');});
   wire('HW_A','HW',function(){return open('V1');});
   wire('HW_B','HW',function(){return open('V2');});

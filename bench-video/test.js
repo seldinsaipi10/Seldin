@@ -10,11 +10,31 @@ const client=Object.assign(new EventEmitter(),{ready:true,backend:'id7',targets:
 const s=attach(client,()=>now),p={gear:'P',speedKmh:0,at:now};
 const f={view:'front',format:'I420',width:640,height:480,data:Buffer.alloc(SIZE),at:now};
 assert(s.push(f,p));assert(!s.push(f,p));assert(!active);now+=5;f.at=now;
-for(const bad of [{view:'rear'},{at:0},{at:now+50},{width:1},{format:'NV12'},{data:Buffer.alloc(1)}])
+for(const bad of [{view:'rear'},{at:0},{at:now+50},{width:1},{format:'NV21'},{data:Buffer.alloc(1)}])
  assert(!s.push(Object.assign({},f,bad),p));
-for(const bad of [{gear:'D'},{speedKmh:1},{at:0}])assert(!s.push(f,Object.assign({},p,bad)));
-assert(!s.push(f,null));client.backend='id8';assert(!s.push(f,p));client.backend='id7';
-assert(s.push(f,p));client.emit('disconnected');assert(!active);assert(!s.push(f,p));
+s.stop();
+for(const bad of [{gear:'D'},{speedKmh:1},{at:0},null,{at:999}]){
+ const run=attach(client,()=>now);
+ assert(run.push(f,p));assert(active);
+ assert(!run.status(bad===null?null:Object.assign({},p,bad)));assert(!active);
+ assert(!run.push(f,p));
+}
+for(const event of ['disconnected','quarantine','refused']){
+ const run=attach(client,()=>now);
+ assert(run.push(f,p));client.emit(event);assert(!active);assert(!run.push(f,p));
+}
+for(const kind of ['backend','clock','layout','exception']){
+ const run=attach(client,()=>{if(client.fail)throw Error('clock');return now;});
+ assert(run.push(f,p));
+ if(kind==='backend')client.backend='id8';
+ if(kind==='layout')client.targets='map:960x480';
+ if(kind==='clock')now--;
+ if(kind==='exception')client.fail=true;
+ assert(!run.push(Object.assign({},f,{at:now}),p));assert(!active);
+ if(kind==='clock')now++;
+ client.backend='id7';client.targets='map:1088x480,panel:1920x720';client.fail=false;
+ assert(!run.push(f,p));
+}
 for(const invalid of [0,null,undefined,-1,NaN]){
  const broken=Object.assign(new EventEmitter(),{ready:true,backend:'id7',targets:'map:1088x480',video(){return invalid;},frame(){throw Error('invalid ref');}});
  const attempt=attach(broken,()=>now);
@@ -32,10 +52,14 @@ process.stdin.on('data',chunk=>{
      assert(a.slice(off,off+320).equals(b.slice(u,u+320)));
      assert(a.slice(off+320,off+640).equals(b.slice(v,v+320)));
    }
-   now+=67;p.at=f.at=now;f.data=b;assert(stream.push(f,p));n++;buf=buf.slice(SIZE);
+   const nv=Buffer.from(b);
+   for(let i=0;i<y/4;i++){nv[y+2*i]=b[y+i];nv[y+2*i+1]=b[y+y/4+i];}
+   assert(atlas(nv,'NV12').equals(a));
+   now+=67;p.at=f.at=now;f.data=n%2?nv:b;f.format=n%2?'NV12':'I420';
+   assert(stream.push(f,p));n++;buf=buf.slice(SIZE);
  }
 });
 process.stdin.on('end',()=>{
- assert.equal(buf.length,0);assert.equal(n,45);
- setTimeout(()=>{assert(!active);assert(dropped>=3);stream.stop();console.log('PASS: 45 I420 frames, Y/U/V, centering, input guards, disconnect, timeout');},270);
+ assert.equal(buf.length,0);assert.equal(n,45);assert(active);
+ setTimeout(()=>{assert(!active);assert(dropped>=3);stream.stop();console.log('PASS: 45 frames checked in I420 and NV12, Y/U/V, centering, input guards, disconnect, timeout');},270);
 });

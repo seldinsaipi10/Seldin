@@ -89,6 +89,16 @@ async function sequence(u,o,c,r){u.press('CHECK');await tick();u.press('OEM_'+o)
   for(const ids of [[],[1,99999],null]) await test('Ignore hidden controls '+JSON.stringify(ids),async()=>{
     const u=makeUnit();await tick();u.stack(ids);await tick();u.press('CHECK',true);await tick();assert.equal(u.count('openState'),0);
   });
+  await test('0 fps -> compare hardware -> unknown -> main',async()=>{
+    const u=makeUnit();await tick();await sequence(u,'YES','YES','YES');
+    u.press('COMPARE');await tick();assert.equal(u.view,'HW');
+    u.press('HW_C');await tick();assert.equal(u.view,'UNIDENTIFIED');
+    u.press('UNIDENTIFIED_BACK');await tick();assert.equal(u.view,'MAIN');
+  });
+  await test('Queued input invalid after Home and immediate restore',async()=>{
+    const u=makeUnit();await tick();u.press('VIDEO');u.home();u.backTo('MAIN');await tick();
+    assert.equal(u.view,'MAIN');
+  });
   // Each of the 27 manual input combinations against an independently written expected table.
   for(const o of ['YES','NO','UNKNOWN'])for(const c of ['YES','NO','UNKNOWN'])for(const r of ['YES','NO','UNKNOWN']){
     await test('Kamera '+o+' / Renderer '+c+' / Recorder OFF+0fps '+r,async()=>{

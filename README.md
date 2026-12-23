@@ -1,4 +1,4 @@
-# SELDO FrontCam Diagnose – v0.3.3
+# SELDO FrontCam Diagnose – v0.3.4
 
 **Experimenteller Quellcode, nur für lokale Simulation. Keine Hardwarefreigabe. Nicht am Fahrzeug installieren.**
 
@@ -8,9 +8,13 @@ Diese Version enthält eine manuelle Diagnose und einen synthetischen MGU-/RHMI-
 
 Der manuelle ICAM2-Vergleich nutzt die HWEL aus einem vorhandenen Bericht. Die Einordnung beruht auf [einem G30-Vergleichsfall](https://github.com/IterioDev/car-apps/issues/43#issuecomment-7344102620). Ein passendes Baujahr allein identifiziert das Steuergerät nicht. Die App liest es nicht aus. Python 3.10+ und Node.js 18+ sind für die lokalen Tests empfohlen. Beim Build wird das lokale Verzeichnis `package/` ersetzt.
 
+## Änderungen in 0.3.4
+
+Die Adresse test-033 bleibt für bestehende Quellen erhalten. Bei „Recorder ohne Bild“ führt eine Schaltfläche direkt zum manuellen ICAM2-Vergleich. Eingaben aus einer inzwischen verlassenen Ansicht werden verworfen. Der Prüfstand unterstützt nun getrennte Statusereignisse und beendet die Sitzung bei Bewegung, Statusverlust oder einem Wechsel des Kartenlayouts.
+
 ## Videoprüfung
 
-„Video-Selbsttest ohne Kamera“ prüft die Farbflächen eines künstlichen Bildes im Speicher. Das mitgelieferte Modul verarbeitet I420. Die App verbindet sich weder mit einem Kameradienst noch mit dem Kombi-Renderer. Der [Videotest](bench-video/README.md) lief mit 45 künstlichen Bildern, einem simulierten Ausgabeziel und dem aus dem Archiv entpackten Modul. Testumgebung Node 24, Python 3.12. Keine Aussage über die BMW-Laufzeit. Der separate Offline-Parser unterscheidet nun verneinte Verbindungen, Dezimalkommas und gemischte Bildraten.
+„Video-Selbsttest ohne Kamera“ prüft die Zeilen eines künstlichen Bildes in I420 und NV12 im Speicher. Das mitgelieferte Modul verarbeitet I420 und NV12. Die App verbindet sich weder mit einem Kameradienst noch mit dem Kombi-Renderer. Der [Videotest](bench-video/README.md) lief mit 45 künstlichen Bildern, einem simulierten Ausgabeziel und dem aus dem Archiv entpackten Modul. Testumgebung Node 24, Python 3.12. Keine Aussage über die BMW-Laufzeit. Der separate Offline-Parser unterscheidet nun verneinte Verbindungen, Dezimalkommas und gemischte Bildraten.
 
 ## Lokale Tests
 
@@ -25,7 +29,7 @@ node simulator/fake_mgu.js package
 python3 simulator/fake_store.py USB/mgu-repo/seldo-frontcam
 ```
 
-Erneut geprüft am 23.12.2026: 54/54 synthetische Laufzeitszenarien, 10/10 Fake-Store-Szenarien, 14/14 Offline-Preflight-Tests und Paketstrukturtest bestanden. Ein zuvor fehlendes synthetisches Testfixture wurde ergänzt. Aktuelle Ergebnisse in `simulator/runtime-033.json` und `simulator/store-033.json`. `simulator/PRUEFBERICHT.txt` dokumentiert die frühere Version 0.3.1.
+Erneut geprüft am 23.12.2026: 56/56 synthetische Laufzeitszenarien, 10/10 Fake-Store-Szenarien, 14/14 Offline-Preflight-Tests und Paketstrukturtest bestanden. Ein zuvor fehlendes synthetisches Testfixture wurde ergänzt. Aktuelle Ergebnisse in `simulator/runtime-034.json` und `simulator/store-034.json`. `simulator/PRUEFBERICHT.txt` dokumentiert die frühere Version 0.3.1.
 
 ## Referenzen
 

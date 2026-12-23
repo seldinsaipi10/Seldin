@@ -1,0 +1,233 @@
+{
+  "emulator": "In-memory fake OAP/RHMI, no BMW firmware",
+  "version": "0.3.4",
+  "total": 56,
+  "passed": 56,
+  "failed": 0,
+  "cases": [
+    {
+      "name": "Start, App-Kachel, Bericht, Sicherheit, zurueck",
+      "status": "PASS"
+    },
+    {
+      "name": "Manual HWEL A",
+      "status": "PASS"
+    },
+    {
+      "name": "Manual HWEL B",
+      "status": "PASS"
+    },
+    {
+      "name": "Manual HWEL C",
+      "status": "PASS"
+    },
+    {
+      "name": "Manual HWEL BACK",
+      "status": "PASS"
+    },
+    {
+      "name": "Video self-test badAtlas=false",
+      "status": "PASS"
+    },
+    {
+      "name": "Video self-test badAtlas=true",
+      "status": "PASS"
+    },
+    {
+      "name": "Ignore hidden controls []",
+      "status": "PASS"
+    },
+    {
+      "name": "Ignore hidden controls [1,99999]",
+      "status": "PASS"
+    },
+    {
+      "name": "Ignore hidden controls null",
+      "status": "PASS"
+    },
+    {
+      "name": "0 fps -> compare hardware -> unknown -> main",
+      "status": "PASS"
+    },
+    {
+      "name": "Queued input invalid after Home and immediate restore",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera YES / Renderer YES / Recorder OFF+0fps YES",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera YES / Renderer YES / Recorder OFF+0fps NO",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera YES / Renderer YES / Recorder OFF+0fps UNKNOWN",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera YES / Renderer NO / Recorder OFF+0fps YES",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera YES / Renderer NO / Recorder OFF+0fps NO",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera YES / Renderer NO / Recorder OFF+0fps UNKNOWN",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera YES / Renderer UNKNOWN / Recorder OFF+0fps YES",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera YES / Renderer UNKNOWN / Recorder OFF+0fps NO",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera YES / Renderer UNKNOWN / Recorder OFF+0fps UNKNOWN",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera NO / Renderer YES / Recorder OFF+0fps YES",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera NO / Renderer YES / Recorder OFF+0fps NO",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera NO / Renderer YES / Recorder OFF+0fps UNKNOWN",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera NO / Renderer NO / Recorder OFF+0fps YES",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera NO / Renderer NO / Recorder OFF+0fps NO",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera NO / Renderer NO / Recorder OFF+0fps UNKNOWN",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera NO / Renderer UNKNOWN / Recorder OFF+0fps YES",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera NO / Renderer UNKNOWN / Recorder OFF+0fps NO",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera NO / Renderer UNKNOWN / Recorder OFF+0fps UNKNOWN",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera UNKNOWN / Renderer YES / Recorder OFF+0fps YES",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera UNKNOWN / Renderer YES / Recorder OFF+0fps NO",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera UNKNOWN / Renderer YES / Recorder OFF+0fps UNKNOWN",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera UNKNOWN / Renderer NO / Recorder OFF+0fps YES",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera UNKNOWN / Renderer NO / Recorder OFF+0fps NO",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera UNKNOWN / Renderer NO / Recorder OFF+0fps UNKNOWN",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera UNKNOWN / Renderer UNKNOWN / Recorder OFF+0fps YES",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera UNKNOWN / Renderer UNKNOWN / Recorder OFF+0fps NO",
+      "status": "PASS"
+    },
+    {
+      "name": "Kamera UNKNOWN / Renderer UNKNOWN / Recorder OFF+0fps UNKNOWN",
+      "status": "PASS"
+    },
+    {
+      "name": "Keine Live-Kamera-Freigabe in irgendeiner Ergebnisansicht",
+      "status": "PASS"
+    },
+    {
+      "name": "Home: App ausblenden, erneut oeffnen",
+      "status": "PASS"
+    },
+    {
+      "name": "Fremde App-Kachel ignorieren",
+      "status": "PASS"
+    },
+    {
+      "name": "Kaltstart ohne Kachel: keine UI ungefragt oeffnen",
+      "status": "PASS"
+    },
+    {
+      "name": "Doppelklick auf Kachel: hoechstens ein Oeffnen",
+      "status": "PASS"
+    },
+    {
+      "name": "Verspaetetes Ereignis eines unsichtbaren Menues ignorieren",
+      "status": "PASS"
+    },
+    {
+      "name": "Home: verspäteten Button ignorieren",
+      "status": "PASS"
+    },
+    {
+      "name": "SDK-Startfehler: nicht als initialisiert melden",
+      "status": "PASS"
+    },
+    {
+      "name": "SDK-Start haengt: nichts oeffnen, keine Folgeoperationen",
+      "status": "PASS"
+    },
+    {
+      "name": "RHMI fehlt: keine erfolgreiche Initialisierung melden",
+      "status": "PASS"
+    },
+    {
+      "name": "Ressourcen fehlen: keine erfolgreiche Initialisierung melden",
+      "status": "PASS"
+    },
+    {
+      "name": "Ressourcen-Timeout: keine erfolgreiche Initialisierung melden",
+      "status": "PASS"
+    },
+    {
+      "name": "Entry-Mapping Fehler: keine erfolgreiche Initialisierung",
+      "status": "PASS"
+    },
+    {
+      "name": "Initialized Fehler: kein Oeffnen",
+      "status": "PASS"
+    },
+    {
+      "name": "Shutdown: keine weitere Navigation, Prozessende",
+      "status": "PASS"
+    },
+    {
+      "name": "Shutdown waehrend Start: spaete SDK-Antwort darf nicht initialisieren",
+      "status": "PASS"
+    },
+    {
+      "name": "App-Code nutzt nur SDK, eigene Module und RHMI-Manifest",
+      "status": "PASS"
+    }
+  ]
+}

@@ -9,7 +9,7 @@ from mgu_platform import PLATFORM_PROXIES, PLATFORM_SERVICES
 HERE=Path(__file__).resolve().parent
 BASE=HERE.parent
 ID='seldo_g30_frontcam_diag'
-VER='0.3.3'
+VER='0.3.4'
 TITLE='FrontCam Diagnose (Test)'
 DESC='Nur Pruefstand. Kein Livebild. Manuelle G30-ID7-Diagnose. Nicht am Fahrzeug getestet.'
 P=BASE/'package'
@@ -23,24 +23,29 @@ def button(name,text): return ('button',name,text)
 def options(prefix):
     return [button(prefix+'_YES','Ja'),button(prefix+'_NO','Nein'),button(prefix+'_UNKNOWN','Unbekannt')]
 def result(name,title,rows):
-    return (name,title,[label(name+'_'+str(i),v) for i,v in enumerate(rows)]+[button(name+'_BACK','Zurueck zur Diagnose')])
+    return (name,title,[label(name+'_'+str(i),v) for i,v in enumerate(rows)]+[button(name+'_BACK','Zurück zur Diagnose')])
 screens=[
-('MAIN',TITLE,[label('NOTICE','Keine Livekamera - Diagnoseversion'),button('VIDEO','Video-Selbsttest ohne Kamera'),button('HARDWARE','ICAM2-Kennung vergleichen'),button('REPORT','Beispielfall G30'),button('CHECK','Neue manuelle Pruefung'),button('ABOUT','Grenzen und Sicherheit')]),
-('HW','ICAM2 aus Diagnosebericht',[label('HW_Q','HWEL der Kamera manuell auswaehlen'),button('HW_A','0000207D'),button('HW_B','0000807D'),button('HW_C','Andere / unbekannt'),button('HW_BACK','Zurueck')]),
-result('VIDEO_OK','Bildformat geprüft',['Testbild korrekt umgewandelt.','Keine BMW-Videoquelle angeschlossen.','Tachoausgabe nicht geprüft.']),
+('MAIN',TITLE,[label('NOTICE','Keine Livekamera - Diagnoseversion'),button('VIDEO','Video-Selbsttest ohne Kamera'),button('HARDWARE','ICAM2-Kennung vergleichen'),button('REPORT','Beispielfall G30'),button('CHECK','Neue manuelle Prüfung'),button('ABOUT','Grenzen und Sicherheit')]),
+('HW','ICAM2 aus Diagnosebericht',[label('HW_Q','HWEL der Kamera manuell auswählen'),button('HW_A','0000207D'),button('HW_B','0000807D'),button('HW_C','Andere / unbekannt'),button('HW_BACK','Zurück')]),
+result('VIDEO_OK','Bildformat geprüft',['I420 und NV12 zeilenweise geprüft.','Keine BMW-Videoquelle angeschlossen.','Tachoausgabe nicht geprüft.']),
 result('VIDEO_FAIL','Bildformat fehlerhaft',['Videotest fehlgeschlagen.','Keine Tachoausgabe.']),
-result('V1','Hinweis auf ICAM2 V1',['G30-Vergleichsfall: Recorder blieb aus.','BMW-Parkbild kann trotzdem funktionieren.','Keine Freigabe fuer Livebild.']),
-result('V2','Hinweis auf ICAM2 V2',['G30-Vergleichsfall: Recorder funktionierte.','Kein Nachweis fuer dieses Fahrzeug.','Diese App zeigt kein Livebild.']),
+result('V1','Hinweis auf ICAM2 V1',['G30-Vergleichsfall: Recorder blieb aus.','BMW-Parkbild kann trotzdem funktionieren.','Keine Freigabe für Livebild.']),
+result('V2','Hinweis auf ICAM2 V2',['G30-Vergleichsfall: Recorder funktionierte.','Kein Nachweis für dieses Fahrzeug.','Diese App zeigt kein Livebild.']),
 result('UNIDENTIFIED','Version offen',['Nur HWEL des Kamerasteuergeraets nutzen.','Baujahr und Bildrate reichen nicht aus.']),
 result('OBSERVED','Beispielfall G30',['BMW G30 540d - iDrive 7','P18_23w44.2-1-3','BMW Frontansicht: sichtbar','Cluster-Renderer: verbunden','Recorder OFF / 0 fps gemeldet','ICAM2-Hardware noch unbekannt']),
-result('LIMITS','Sicherheit',['Nur im Stand bedienen.','Keine Kamera- oder Tacho-Steuerung.','Keine ECU-Daten werden gelesen.','Keine Live-Pruefung; keine Codierung.','Fahrzeugtest fehlt.']),
-('OEM','Pruefung 1 von 3',[label('OEM_Q','Zeigt BMWs eigene Parkkamera vorne ein Bild?')]+options('OEM')),
-('CLUSTER','Pruefung 2 von 3',[label('CLUSTER_Q','Meldet die andere App Cluster connected?')]+options('CLUSTER')),
-('RECORDER','Pruefung 3 von 3',[label('RECORDER_Q','Recorder meldet OFF und 0 fps?')]+options('RECORDER')),
-result('OEM_FAIL','Befund',['Originalkamera ohne Bild gemeldet.','BMW-Funktion zuerst pruefen lassen.']),
+result('LIMITS','Sicherheit',['Nur im Stand bedienen.','Keine Kamera- oder Tacho-Steuerung.','Keine ECU-Daten werden gelesen.','Keine Live-Prüfung; keine Codierung.','Fahrzeugtest fehlt.']),
+('OEM','Prüfung 1 von 3',[label('OEM_Q','Zeigt BMWs eigene Parkkamera vorne ein Bild?')]+options('OEM')),
+('CLUSTER','Prüfung 2 von 3',[label('CLUSTER_Q','Steht beim Cluster-Renderer „Connected“?')]+options('CLUSTER')),
+('RECORDER','Prüfung 3 von 3',[label('RECORDER_Q','Recorder meldet OFF und 0 fps?')]+options('RECORDER')),
+result('OEM_FAIL','Befund',['Originalkamera ohne Bild gemeldet.','BMW-Funktion zuerst prüfen lassen.']),
 result('RENDER_FAIL','Befund',['Cluster-Verbindung fehlt laut Eingabe.','Keine Eingriffe am Kombiinstrument.']),
-result('RECORDER_FAIL','Befund',['Originalkamera und Renderer OK gemeldet.','Recorder-Modus offenbar nicht aktiv.','ICAM2-Version anhand Diagnosebericht klaeren.','Kein Livebild in dieser App.']),
-result('INCONCLUSIVE','Befund',['Noch nicht genug Angaben.','Kompatibilitaet nicht bestaetigt.']),
+('RECORDER_FAIL','Recorder ohne Bild',[
+ label('RF_SOURCE','Laut Eingabe funktioniert das BMW-Parkbild.'),
+ label('RF_CLUSTER','Der Renderer meldet eine Verbindung.'),
+ label('RF_STREAM','0 fps allein verrät die ICAM2-Version nicht.'),
+ button('COMPARE','ICAM2 im Diagnosebericht vergleichen'),
+ button('RECORDER_FAIL_BACK','Zurück zur Diagnose')]),
+result('INCONCLUSIVE','Befund',['Noch nicht genug Angaben.','Kompatibilitaet nicht bestätigt.']),
 result('STREAM_REPORTED','Befund',['OFF und 0 fps nicht gemeldet.','Das beweist keinen funktionierenden Stream.','Kein Livebild in dieser App.'])
 ]
 # RHMI list structure from the MIT kit reference. No overlay or renderer.
